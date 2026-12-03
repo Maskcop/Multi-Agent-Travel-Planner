@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+
+venv/
+.venv/
+langgraph_env3/
+__pycache__/
+*.pyc
+
+node_modules/
+dist/
+build/
+
+.idea/
+.vscode/
+.DS_Store

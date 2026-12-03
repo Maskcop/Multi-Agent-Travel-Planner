@@ -1,0 +1,74 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: voyage-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://voyage_user:voyage_password@postgres:5432/voyage_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aviationstack:
+        condition: service_started
+      weather:
+        condition: service_started
+    restart: unless-stopped
+
+  aviationstack:
+    build:
+      context: ./aviationstack
+      dockerfile: Dockerfile
+    container_name: voyage-aviationstack
+    environment:
+      AVIATION_STACK_API_KEY: ${AVIATION_API_KEY}
+    expose:
+      - "8001"
+    restart: unless-stopped
+
+  weather:
+    build:
+      context: .
+      dockerfile: Weather.Dockerfile
+    container_name: voyage-weather
+    env_file:
+      - .env
+    expose:
+      - "8002"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: voyage-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    container_name: voyage-postgres
+    environment:
+      POSTGRES_DB: voyage_db
+      POSTGRES_USER: voyage_user
+      POSTGRES_PASSWORD: voyage_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voyage_user -d voyage_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped    
+
+volumes:
+  postgres_data:

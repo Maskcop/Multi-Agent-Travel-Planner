@@ -1,0 +1,7 @@
+langgraph_env3/
+venv/
+__pycache__/
+*.pyc
+.env
+.git/
+frontend/node_modules/
